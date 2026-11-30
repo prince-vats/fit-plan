@@ -3,3 +3,6 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# personal exports (health data) - never publish
+fit-plan-backup-*.json

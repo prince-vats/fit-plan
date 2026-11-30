@@ -276,6 +276,100 @@ const EX = {
     steps: ['Hands on the bench edge behind you, fingers forward.', 'Feet on the floor, knees bent (easier) or legs straight (harder).', 'Lower by bending your elbows to ~90°.', 'Push back up.'],
     mistakes: ['Going too deep (strains the shoulders)', 'Elbows flaring out'],
   },
+
+  /* ---- machines (added Dec 2026: fat-loss focus, easy to learn, safe alone) ---- */
+  leg_press: {
+    name: 'Leg press machine', img: 'Leg_Press', muscles: 'Quads · glutes', start: 'Sled + 20–40 kg',
+    steps: ['Sit with your back and head flat on the pad, feet shoulder-width in the middle of the platform.', 'Release the safety handles. Lower slowly until your knees are at about 90°.', 'Press through your whole foot back up. Do not snap your knees straight.', 'Re-lock the safety handles when finished.'],
+    mistakes: ['Lower back peeling off the pad (going too deep)', 'Locking the knees at the top', 'Knees caving in'],
+    tip: 'Pick a weight where the last 2–3 reps are hard but your form stays clean.',
+  },
+  leg_extension: {
+    name: 'Leg extension machine', img: 'Leg_Extensions', muscles: 'Front thighs (quads)', start: '10–20 kg',
+    steps: ['Sit back, knees in line with the machine’s pivot point, the pad just above your ankles.', 'Hold the side handles.', 'Straighten your legs, squeeze 1 s at the top.', 'Lower slowly over 2–3 s.'],
+    mistakes: ['Kicking the weight up fast', 'Hips lifting off the seat'],
+  },
+  seated_leg_curl: {
+    name: 'Seated leg curl machine', img: 'Seated_Leg_Curl', muscles: 'Back of thighs (hamstrings)', start: '10–20 kg',
+    steps: ['Sit back, knees in line with the pivot, the lower pad just above your heels. Lock the thigh pad down on your legs.', 'Pull your heels down and back under the seat.', 'Squeeze 1 s, then return slowly.', 'If your gym only has the lying version, do that: same idea, lying face down.'],
+    mistakes: ['Swinging', 'Letting the weight slam back'],
+  },
+  calf_press: {
+    name: 'Calf press on the leg press', img: 'Calf_Press_On_The_Leg_Press_Machine', muscles: 'Calves', start: 'Sled + 20 kg',
+    steps: ['On the leg press, put only the balls of your feet on the bottom edge of the platform.', 'Legs straight but not locked. Keep the safety handles ON.', 'Push the platform away with your toes, as high as you can. Hold 1 s.', 'Let your heels come back for a stretch.'],
+    mistakes: ['Bending the knees', 'Bouncing', 'Feet slipping (keep them firmly placed)'],
+  },
+  hip_abductor: {
+    name: 'Hip abductor machine (outer thigh)', img: 'Thigh_Abductor', muscles: 'Side glutes · hips', start: '20–30 kg',
+    steps: ['Sit back, pads on the OUTSIDE of your knees.', 'Push your knees apart as far as is comfortable.', 'Hold 1 s, return slowly without letting the plates touch.'],
+    mistakes: ['Leaning forward and rocking', 'Letting the weight slam'],
+    tip: 'Strong side glutes keep your knees safe when you jog.',
+  },
+  hip_adductor: {
+    name: 'Hip adductor machine (inner thigh)', img: 'Thigh_Adductor', muscles: 'Inner thighs', start: '20–30 kg',
+    steps: ['Sit back, pads on the INSIDE of your knees, start at a comfortable stretch.', 'Squeeze your knees together.', 'Hold 1 s, open slowly.'],
+    mistakes: ['Starting too wide (strains the groin)', 'Rushing'],
+  },
+  pec_deck: {
+    name: 'Pec deck (butterfly machine)', img: 'Butterfly', muscles: 'Chest', start: '15–25 kg',
+    steps: ['Set the seat so the handles are at chest height. Back flat on the pad.', 'Slight bend in your elbows; keep it fixed.', 'Bring the handles together in front of your chest, squeeze 1 s.', 'Open slowly until you feel a light chest stretch.'],
+    mistakes: ['Shoulders rolling forward', 'Opening too far back'],
+  },
+  seated_cable_row: {
+    name: 'Seated cable row', img: 'Seated_Cable_Rows', muscles: 'Mid back · lats · biceps', start: '20–30 kg',
+    steps: ['Sit with feet on the plates, knees slightly bent, V-handle in both hands.', 'Sit tall, chest up, arms straight.', 'Pull the handle to your belly button, elbows close to your body, squeeze your shoulder blades.', 'Let your arms straighten slowly. Your back stays upright the whole time.'],
+    mistakes: ['Rocking back and forth', 'Rounding your back as the handle returns', 'Shrugging'],
+  },
+  machine_shoulder_press: {
+    name: 'Shoulder press machine', img: 'Machine_Shoulder_Military_Press', muscles: 'Shoulders · triceps', start: '10–20 kg',
+    steps: ['Set the seat so the handles start at about shoulder height.', 'Back flat on the pad, feet flat.', 'Press up until your arms are almost straight.', 'Lower slowly to shoulder height.'],
+    mistakes: ['Arching the lower back off the pad', 'Locking the elbows hard'],
+    tip: 'Some gyms have a plate-loaded version, or use the Smith machine. Same movement.',
+  },
+  reverse_pec_deck: {
+    name: 'Reverse pec deck (rear delts)', img: 'Reverse_Machine_Flyes', muscles: 'Rear shoulders · upper back', start: '10–20 kg',
+    steps: ['Sit FACING the pec-deck pad, chest against it.', 'Hold the handles with straight-ish arms at shoulder height.', 'Open your arms out and back, squeeze your shoulder blades 1 s.', 'Return slowly.'],
+    mistakes: ['Using momentum', 'Shrugging up'],
+    tip: 'Great for posture after long hours at a desk.',
+  },
+  triceps_pushdown: {
+    name: 'Cable triceps pushdown', img: 'Triceps_Pushdown_-_Rope_Attachment', muscles: 'Triceps', start: '10–20 kg',
+    steps: ['Rope (or straight bar) on the high cable. Stand close, slight forward lean.', 'Elbows pinned to your sides.', 'Push down until your arms are straight, spread the rope at the bottom.', 'Let it rise slowly to about 90° at the elbow.'],
+    mistakes: ['Elbows drifting forward', 'Leaning your body weight onto it'],
+    tip: 'SUPERSET: go straight into the machine curl, then rest.',
+  },
+  machine_curl: {
+    name: 'Biceps curl machine (or cable curl)', img: 'Machine_Bicep_Curl', muscles: 'Biceps', start: '10–15 kg',
+    steps: ['Set the seat so your upper arms lie flat on the pad and your elbows line up with the pivot.', 'Curl the handles up, squeeze 1 s.', 'Lower all the way slowly.', 'No machine free? Do the same with a straight bar on the low cable.'],
+    mistakes: ['Lifting your elbows off the pad', 'Half reps'],
+  },
+  back_extension: {
+    name: 'Back extension (45° bench)', img: 'Hyperextensions_Back_Extensions', muscles: 'Lower back · glutes · hamstrings', start: 'Bodyweight',
+    steps: ['Set the pad just below your hip bones, feet locked in.', 'Cross your arms on your chest, body in a straight line.', 'Bend at the hips and lower your chest slowly.', 'Squeeze your glutes to come back up to a straight line. Not higher.'],
+    mistakes: ['Over-arching at the top', 'Jerking up fast'],
+  },
+  bike_steady: {
+    name: 'Stationary bike, steady', img: 'Bicycling_Stationary', muscles: 'Fat burn · legs',
+    steps: ['Seat height: at the bottom of the pedal stroke your knee is slightly bent.', 'Pedal at 70–90 rpm with resistance you can feel.', 'Effort: you can talk in short sentences (Zone 2).'],
+    mistakes: ['Seat too low (hurts the knees)', 'Resistance so low that you just spin'],
+    tip: 'Kindest cardio for your knees at your current weight. Upright or recumbent bike both work.',
+  },
+  bike_intervals: {
+    name: 'Stationary bike intervals', img: 'Bicycling_Stationary', muscles: 'Fitness · fat burn',
+    steps: ['3 min easy warm-up.', 'Then 30 s HARD (more resistance, faster) + 90 s EASY. That’s 1 round. Tick a bubble after each round.', 'After the last round, 3 min easy.'],
+    mistakes: ['Going all-out on round 1, then dying'],
+  },
+  rower: {
+    name: 'Rowing machine', img: 'Rowing_Stationary', muscles: 'Full body · fat burn',
+    steps: ['Strap your feet in. Damper (the lever on the fan) at 3–5.', 'Order going back: LEGS push, then lean back slightly, then pull the handle to your lower ribs.', 'Order coming forward: arms, then lean forward, then bend the knees.', 'Smooth and steady, about 22–26 strokes per minute.'],
+    mistakes: ['Pulling with the arms first', 'Damper on 10 (it is not more “resistance”, just heavier strokes)', 'Rounding the back'],
+  },
+  stair_climber: {
+    name: 'Stair climber', img: 'Stairmaster', muscles: 'Fat burn · glutes · legs',
+    steps: ['Start at a slow level (3–5).', 'Stand tall, whole foot on each step, hands only lightly on the rails.', 'Breathing hard but in control.'],
+    mistakes: ['Leaning on the rails with your full weight', 'Going so fast you bounce on your toes'],
+    tip: 'Hard at first. Start with 5 minutes and add 1 minute each week.',
+  },
 };
 
 /* ---------- workout building blocks ----------
@@ -290,6 +384,12 @@ const WARM_UPPER = { name: 'Warm-up', mins: 10, ex: [
 ] };
 const COOL_LOWER = { name: 'Cool-down', mins: 8, ex: [{ x: 'stretch_lower', s: 1, r: '30–40 s each stretch' }] };
 const COOL_UPPER = { name: 'Cool-down', mins: 8, ex: [{ x: 'stretch_upper', s: 1, r: '30–40 s each stretch' }] };
+const WARM_FULL = { name: 'Warm-up', mins: 10, ex: [
+  { x: 'treadmill_walk', s: 1, r: '5 min @ 5–5.5 km/h' },
+  { x: 'mobility_lower', s: 1, r: '~3 min' },
+  { x: 'mobility_upper', s: 1, r: '~2 min' },
+] };
+const COOL_FULL = { name: 'Cool-down', mins: 8, ex: [{ x: 'stretch_flow', s: 1, r: '8 min' }] };
 
 /* ============================================================
    MONTHLY PLANS: each assets/plans/YYYY-MM.js pushes one plan here
@@ -303,7 +403,7 @@ const PLANS = [];
 const SHOPPING = [
   { group: 'Monthly stock', every: 'month', items: [
     { n: 'Plant protein powder', q: '2 kg', why: 'Pea + brown-rice blend, ≥ 22 g protein per scoop, no added sugar, third-party lab tested for heavy metals. 2 scoops a day ≈ 1.8 kg a month. Chocolate tastes best in milk and oats.' },
-    { n: 'Sattu (roasted chana flour)', q: '500 g', why: 'Pre-workout drink on Mon, Tue and Thu. Just mix with water.' },
+    { n: 'Sattu (roasted chana flour)', q: '500 g', why: 'Pre-workout drink most days (Mon–Thu). Just mix with water. Buy 1 kg if 500 g runs out mid-month.' },
     { n: 'Roasted chana', q: '1 kg', why: 'Pre-workout, Dinner B, hunger emergencies. ~20 g protein per 100 g.' },
     { n: 'Whole moong (to sprout)', q: '1 kg', why: 'Soak overnight, drain, wrap in a wet cloth for a day = sprouts. Zero cooking. Or buy ready sprouts every 2 days.' },
     { n: 'Soy milk, unsweetened', q: '3 × 1 L', why: 'For Dinner B. Shelf-stable until opened, then finish within 2 days (200 ml packs avoid waste).' },
@@ -337,11 +437,13 @@ const RECIPES = [
   { n: 'Protein oats (Mon/Thu mess)', how: 'Take mess oats without sugar → let it cool 1 min → stir in 1 scoop chocolate plant protein. Tastes like chocolate porridge.', mac: '390 kcal · 36 g protein' },
 ];
 
-const TARGETS = { kcalLow: 2000, kcalHigh: 2200, proteinLow: 120, proteinHigh: 140, waterGlasses: 12, steps: 9000 };
+const TARGETS = { kcalLow: 2000, kcalHigh: 2200, proteinLow: 120, proteinHigh: 140, waterGlasses: 12, steps: 10000 };
 
 /* Who the plan is for. Updated at each month-end review. */
 const PROFILE = {
-  age: 27, sex: 'male', heightCm: 178, startKg: 100, startDate: '2026-11-25', goalKg: 78,
+  age: 27, sex: 'male', heightCm: 178, startKg: 101, startDate: '2026-11-30', goalKg: 75,
+  goals: [90, 80, 75], // milestones in kg, shown on Progress
+  aim: 'lose fat and be fit, not muscular',
   diet: 'pure veg (no egg), no rice, no tea/coffee, plant protein',
-  lastReview: null, // e.g. '2026-11-30' after Claude reviews the month
+  lastReview: '2026-11-30', // set by Claude at each month-end review
 };

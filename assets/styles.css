@@ -159,6 +159,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* meters */
 .meters { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px; }
+.meters.goals { grid-template-columns: 1fr; gap: 12px; }
 .m-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
 .m-val { font-size: 26px; font-weight: 750; font-variant-numeric: tabular-nums; margin: 2px 0 8px; letter-spacing: -0.02em; }
 .m-val small { font-size: 13px; color: var(--dim); font-weight: 500; letter-spacing: 0; }

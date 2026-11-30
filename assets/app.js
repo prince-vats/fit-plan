@@ -1036,13 +1036,13 @@
     app.innerHTML = `
       <section class="page-head">
         <h1>How this plan works</h1>
-        <p>Built for: ${PROFILE.age} y, ${PROFILE.sex}, 5′10″, started at ~${PROFILE.startKg} kg, ${esc(PROFILE.diet)}, IITGN hostel mess, 1.5–2 h of evening training.</p>
+        <p>Built for: ${PROFILE.age} y, ${PROFILE.sex}, 5′10″, started at ${PROFILE.startKg} kg, ${esc(PROFILE.diet)}, IITGN hostel mess, 1.5–2 h of evening training. Aim: ${esc(PROFILE.aim || 'lose fat, get fit')}.</p>
       </section>
 
       <section class="card">
         <div class="card-head"><h2>Your numbers</h2><span class="muted small">at ${r1(w)} kg${currentWeight() ? ' (7-day average)' : ''}</span></div>
         <div class="kv">
-          <div><span>BMI</span><b>${bmi.toFixed(1)}</b><em>Goal: below 25 (≈ ${PROFILE.goalKg} kg), over the coming months</em></div>
+          <div><span>BMI</span><b>${bmi.toFixed(1)}</b><em>Goals: ${(PROFILE.goals || [PROFILE.goalKg]).join(' → ')} kg (BMI ${(PROFILE.goalKg / ((h / 100) ** 2)).toFixed(1)} at ${PROFILE.goalKg} kg), step by step</em></div>
           <div><span>Burn at rest (BMR)</span><b>~${fmt(Math.round(bmr / 10) * 10)} kcal</b><em>Mifflin-St Jeor equation. Drops as you lose weight</em></div>
           <div><span>Maintenance</span><b>~${fmt(Math.round(maint / 50) * 50)} kcal</b><em>With evening training + walking around campus</em></div>
           <div><span>Your intake</span><b>${fmt(TARGETS.kcalLow)}–${fmt(TARGETS.kcalHigh)} kcal</b><em>≈ ${fmt(Math.round((maint - mid) / 50) * 50)} kcal/day deficit → ~${r1(((maint - mid) * 7) / 7700)} kg of fat per week</em></div>
@@ -1068,6 +1068,7 @@
           <li><b>Week 1:</b> scale drops 1–2 kg. Mostly water from less salt and junk. That’s normal.</li>
           <li><b>After that:</b> 0.5–1 kg per week of real fat loss. That’s ~3–4 kg a month, and your waist shrinks visibly.</li>
           <li><b>Strength:</b> as a beginner you’ll get stronger almost every session for months, even while losing fat.</li>
+          <li><b>You won’t get bulky.</b> Getting big needs a calorie surplus and years of heavy training. The machine sessions (moderate weight, 12–15 reps) only make sure the weight you lose is fat, not muscle, so you end up looking fit and lean, not “skinny-fat”.</li>
           <li>Weight jumps ±1 kg day to day (water, salt, digestion). Judge by the <b>weekly average</b> and your <b>waist</b>, not one morning.</li>
         </ul>
       </section>
@@ -1174,6 +1175,8 @@
         <div class="card stat"><span class="m-label">Waist change</span><b>${waists.length > 1 ? sign(waists[waists.length - 1] - waists[0]) : '–'}<small> cm</small></b><span class="muted small">${waists.length ? `now ${waists[waists.length - 1]} cm` : 'measure on Mondays'}</span></div>
         <div class="card stat"><span class="m-label">BMI now</span><b>${bmi ? bmi.toFixed(1) : '–'}</b><span class="muted small">goal below 25</span></div>
       </section>
+
+      ${goalsCard(cur != null ? cur : W.length ? W[W.length - 1].v : PROFILE.startKg, W.length > 0)}
 
       <section class="card verdict v-${v.tone}">
         <div class="card-head"><h2>This week vs last week</h2><span class="muted small">adjust rule</span></div>
@@ -1300,6 +1303,31 @@
       <p class="small" id="syncErr" role="alert"></p>
       <div class="actions"><button class="btn" data-act="sync-connect">Connect</button></div>
     </section>`;
+  }
+
+  /* weight milestones from PROFILE.goals (e.g. 90 → 80 → 75) */
+  function goalsCard(now, measured) {
+    const goals = (PROFILE.goals || [PROFILE.goalKg]).filter((g) => Number.isFinite(g));
+    if (!goals.length || !Number.isFinite(now)) return '';
+    const start = PROFILE.startKg;
+    const next = goals.find((g) => now > g);
+    const rows = goals.map((g, i) => {
+      const from = i ? goals[i - 1] : start;
+      const done = now <= g;
+      const p = done ? 100 : now >= from ? 0 : Math.round(((from - now) / (from - g)) * 100);
+      const label = i === goals.length - 1 ? 'Final goal' : `Goal ${i + 1}`;
+      return `<div class="meter">
+          <div class="m-label">${label}: ${g} kg</div>
+          <div class="m-val">${done ? 'Reached ✓' : `${r1(now - g)}<small> kg to go</small>`}</div>
+          <div class="bar"><i style="width:${p}%"></i></div>
+        </div>`;
+    }).join('');
+    const togo = next != null ? now - next : 0;
+    return `<section class="card">
+        <div class="card-head"><h2>Goals</h2><span class="muted small">start ${start} kg · now ${r1(now)} kg${measured ? '' : ' (no weigh-in yet)'}</span></div>
+        <div class="meters goals">${rows}</div>
+        ${next != null ? `<p class="muted small">Next stop: <b>${next} kg</b>. At a healthy 0.5–1 kg a week that’s about ${Math.max(1, Math.ceil(togo))}–${Math.max(1, Math.ceil(togo / 0.5))} weeks of steady work.</p>` : '<p class="muted small">All goals reached. Time to switch to maintenance.</p>'}
+      </section>`;
   }
 
   function reviewCard(m, hot) {
