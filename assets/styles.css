@@ -497,7 +497,7 @@ body:has(.timer:not([hidden])) .foot { padding-bottom: 90px; }
 .sy-error { color: var(--red); }
 a.btn { text-decoration: none !important; }
 
-/* ---------------- nutrition detail, portions, check-ins, watch ---------------- */
+/* ---------------- nutrition detail, portions, check-ins ---------------- */
 .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 2px 0 12px; }
 .macros div { background: var(--s2); border-radius: 10px; padding: 8px 10px; font-variant-numeric: tabular-nums; }
 .macros span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin-bottom: 2px; }
@@ -524,6 +524,3 @@ select.qty.changed { color: #000; background: var(--accent); border-color: var(-
 .checkin .card-head h2 svg { width: 17px; height: 17px; color: var(--accent); }
 .checkin.night { margin-top: 4px; }
 .checkin.night .card-head h2 svg { color: var(--blue); }
-details.watch summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; gap: 3px; }
-details.watch summary::-webkit-details-marker { display: none; }
-details.watch .steps { margin-top: 10px; }

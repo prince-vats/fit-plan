@@ -489,20 +489,6 @@ const NUTRI = [
 ];
 const NUTRI_DEFAULT = [null, 3, 1.5];
 
-/* Closest Samsung Health workout type to start on a Galaxy Watch for each exercise.
-   Exercises not listed (stretching, floor core) don’t need a watch workout. */
-const WATCH = {
-  treadmill_walk: 'Treadmill', incline_walk: 'Treadmill',
-  elliptical_easy: 'Elliptical trainer', elliptical_steady: 'Elliptical trainer', elliptical_intervals: 'Elliptical trainer',
-  bike_steady: 'Exercise bike', bike_intervals: 'Exercise bike',
-  rower: 'Rowing machine', stair_climber: 'Step machine',
-  walk_drills: 'Walking', brisk_walk: 'Walking', walk_jog: 'Running',
-  leg_press: 'Weight machine', leg_extension: 'Weight machine', seated_leg_curl: 'Weight machine', calf_press: 'Weight machine',
-  hip_abductor: 'Weight machine', hip_adductor: 'Weight machine', pec_deck: 'Weight machine', seated_cable_row: 'Weight machine',
-  machine_shoulder_press: 'Weight machine', reverse_pec_deck: 'Weight machine', triceps_pushdown: 'Weight machine',
-  machine_curl: 'Weight machine', back_extension: 'Weight machine', chest_machine: 'Weight machine',
-  lat_pulldown: 'Weight machine', lat_pulldown_close: 'Weight machine', crunch_machine: 'Weight machine',
-};
 
 /* Who the plan is for. Updated at each month-end review. */
 const PROFILE = {

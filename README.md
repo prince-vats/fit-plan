@@ -5,7 +5,7 @@ Pure veg, no rice, no tea/coffee, plant protein, no-cook extras. Pitch-black UI.
 
 Live: https://prince-vats.github.io/fit-plan/
 
-- **Plan**: any date, week by week. Each day has a **Food** tab (meals with tick boxes, a ½×–3× portion picker, kcal / protein / carbs / fat / fibre, good and watch-out tags) and a **Workout** tab (exercise photos, sets to tick, kg log with "last time", auto rest timer, step-by-step form guide, Galaxy Watch workout order).
+- **Plan**: any date, week by week. Each day has a **Food** tab (meals with tick boxes, a ½×–3× portion picker, kcal / protein / carbs / fat / fibre, good and watch-out tags) and a **Workout** tab (exercise photos, sets to tick, kg log with "last time", auto rest timer, step-by-step form guide).
 - **Check-ins**: morning (weight, sleep, waist on Mondays, water through the day) and night (steps, energy, hunger, off-plan food, notes).
 - **Progress**: 7-day average weight, trend chart, week-by-week and month-by-month tables, strength progress, automatic weekly adjust rule, month-end review.
 - **Shopping**: monthly stock + weekly fresh list (ticks reset automatically) + no-cook recipes.
@@ -36,7 +36,7 @@ Until a new month's plan is added, the latest plan keeps running and the app sho
 
 | Path | What |
 | --- | --- |
-| `assets/data.js` | Exercise library, workout blocks, shopping list, recipes, `TARGETS`, `PROFILE`, `NUTRI` (fat/fibre rules per food type), `WATCH` (Samsung Health workout per exercise) |
+| `assets/data.js` | Exercise library, workout blocks, shopping list, recipes, `TARGETS`, `PROFILE`, `NUTRI` (fat/fibre rules per food type) |
 | `assets/plans/YYYY-MM.js` | One monthly Mon–Sun meal + workout template (`PLANS.push({...})`). Never reorder items in a past plan: ticks are saved by position |
 | `assets/app.js` | The app (routing, rendering, saving, progress maths, export/import) |
 | `assets/styles.css` | Pitch-black theme, orange accent |

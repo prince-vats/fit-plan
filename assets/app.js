@@ -877,7 +877,7 @@
       <section class="card checkin night">
         <div class="card-head"><h2>${I.moon} Night check-in</h2><span class="muted small">before bed</span></div>
         <div class="ci-grid one">
-          ${ciField(day, ci, 'steps', `Steps today · from Samsung Health / your watch (target ${fmt(TARGETS.steps)})`, 'steps', '100')}
+          ${ciField(day, ci, 'steps', `Steps today (target ${fmt(TARGETS.steps)})`, 'steps', '100')}
         </div>
         <div class="rates">
           ${rateRow(day, 'energy', 'Energy today', 'drained', 'great')}
@@ -907,7 +907,6 @@
 
     return `
       <section class="card summary" id="woSummary">${woSummary(day)}</section>
-      ${watchCard(day)}
       ${day.type === 'strength' ? `
       <details class="card howto" ${S.ui.seenHow ? '' : 'open'} data-act="seenhow">
         <summary><b>New to the gym? Read this once</b></summary>
@@ -922,24 +921,6 @@
       </details>` : ''}
       ${blocks}
       <p class="muted small center">All done? Have your protein shake within 30 minutes.</p>`;
-  }
-
-  // Which Samsung Health workout to start on the watch, in order (from WATCH in data.js)
-  function watchCard(day) {
-    const steps = [];
-    day.workout.blocks.forEach((b) => b.ex.forEach((e) => {
-      const type = WATCH[e.x]; if (!type) return;
-      const what = type === 'Weight machine' ? b.name : EX[e.x].name;
-      const prev = steps[steps.length - 1];
-      if (prev && prev.type === type) { if (!prev.what.includes(what)) prev.what.push(what); }
-      else steps.push({ type, what: [what] });
-    }));
-    if (!steps.length) return '';
-    return `<details class="card watch">
-        <summary><b>⌚ Galaxy Watch order</b><span class="muted small">${steps.map((s) => esc(s.type)).join(' → ')}</span></summary>
-        <ol class="steps">${steps.map((s) => `<li><b>${esc(s.type)}</b> <span class="muted">· ${esc(s.what.join(', '))}</span></li>`).join('')}</ol>
-        <p class="muted small">On the watch: Samsung Health → Workouts → pick the type above → start. When that part is done, end it and start the next one. Each part is saved separately in Samsung Health. Names can differ slightly by watch model; pick the closest. Floor core and stretching don’t need a watch workout.</p>
-      </details>`;
   }
 
   function woSummary(day) {
