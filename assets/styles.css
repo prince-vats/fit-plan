@@ -496,3 +496,34 @@ body:has(.timer:not([hidden])) .foot { padding-bottom: 90px; }
 .sy-offline { color: var(--muted); }
 .sy-error { color: var(--red); }
 a.btn { text-decoration: none !important; }
+
+/* ---------------- nutrition detail, portions, check-ins, watch ---------------- */
+.macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 2px 0 12px; }
+.macros div { background: var(--s2); border-radius: 10px; padding: 8px 10px; font-variant-numeric: tabular-nums; }
+.macros span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin-bottom: 2px; }
+.macros b { font-size: 16px; }
+.macros small { color: var(--dim); font-size: 12px; }
+.macros .hit b { color: var(--green); }
+.macros .over b { color: var(--red); }
+.item-nut { font-size: 11.5px; color: var(--dim); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.ntags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.ntag { font-size: 10.5px; font-weight: 650; padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+.n-good { color: var(--green); background: var(--green-d); }
+.n-bad { color: #fca5a5; background: var(--red-d); }
+.item-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+select.qty {
+  appearance: none; -webkit-appearance: none; background: var(--s1); color: var(--muted);
+  border: 1px solid var(--line2); border-radius: 8px; padding: 4px 8px; min-width: 46px; min-height: 30px;
+  font: 650 13px var(--font); text-align: center; text-align-last: center; cursor: pointer;
+}
+select.qty:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+select.qty.changed { color: #000; background: var(--accent); border-color: var(--accent); }
+.ci-grid.three { grid-template-columns: repeat(3, 1fr); margin-top: 0; margin-bottom: 14px; }
+.ci-grid.one { grid-template-columns: 1fr; margin-top: 0; }
+.checkin .card-head h2 { display: inline-flex; align-items: center; gap: 8px; }
+.checkin .card-head h2 svg { width: 17px; height: 17px; color: var(--accent); }
+.checkin.night { margin-top: 4px; }
+.checkin.night .card-head h2 svg { color: var(--blue); }
+details.watch summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+details.watch summary::-webkit-details-marker { display: none; }
+details.watch .steps { margin-top: 10px; }

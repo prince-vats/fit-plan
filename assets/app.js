@@ -131,13 +131,40 @@
   const mealItems = (day, meal) => (meal.dinner ? meal[dinnerChoice(day)].items : meal.items || []);
   const itemKey = (day, meal, i) => `${day.id}|${meal.id}${meal.dinner ? dinnerChoice(day) : ''}|${i}`;
 
+  // A tick is stored as the portion eaten: 1 = as planned, 1.5 = one and a half, etc.
+  const QTYS = [0.5, 1, 1.5, 2, 2.5, 3];
+  const qty = (v) => (typeof v === 'number' && v > 0 && v <= 5 ? v : v ? 1 : 0);
+  const qtyLabel = (m) => ({ 0.5: '½', 1.5: '1½', 2.5: '2½' }[m] || String(m)) + '×';
+
+  // fat / carbs / fibre estimates from the NUTRI rules in data.js
+  const nutriCache = new WeakMap();
+  function nutri(it) {
+    let v = nutriCache.get(it);
+    if (v) return v;
+    const rule = NUTRI.find((r) => r[0].test(it.n)) || NUTRI_DEFAULT;
+    const fat = it.f != null ? it.f : (it.k / 100) * rule[1];
+    const fib = it.fib != null ? it.fib : (it.k / 100) * rule[2];
+    const carb = Math.max(0, (it.k - 4 * it.p - 9 * fat) / 4);
+    const tags = [];
+    if (it.p >= 5 && (it.p * 4) / it.k >= 0.25) tags.push(['good', 'Protein-rich']);
+    if (fib >= 4) tags.push(['good', 'High fibre']);
+    if (rule[3]) tags.push(['bad', rule[3]]);
+    v = { fat, carb, fib, tags };
+    nutriCache.set(it, v);
+    return v;
+  }
+
   function foodTotals(day) {
     let pk = 0, pp = 0, ek = 0, ep = 0, n = 0, done = 0;
+    let pf = 0, pc = 0, pb = 0, ef = 0, ec = 0, eb = 0;
     day.meals.forEach((meal) => mealItems(day, meal).forEach((it, i) => {
-      pk += it.k; pp += it.p; n++;
-      if (S.c[itemKey(day, meal, i)]) { ek += it.k; ep += it.p; done++; }
+      const x = nutri(it);
+      pk += it.k; pp += it.p; pf += x.fat; pc += x.carb; pb += x.fib; n++;
+      const m = qty(S.c[itemKey(day, meal, i)]);
+      if (m) { ek += it.k * m; ep += it.p * m; ef += x.fat * m; ec += x.carb * m; eb += x.fib * m; done++; }
     }));
-    return { pk, pp, ek, ep, n, done };
+    const R = Math.round;
+    return { pk, pp, ek: R(ek), ep: R(ep), n, done, pf: R(pf), pc: R(pc), pb: R(pb), ef: R(ef), ec: R(ec), eb: R(eb) };
   }
 
   /* ---------------- workout maths ---------------- */
@@ -176,7 +203,8 @@
     });
     const rec = {
       plan: day.plan.id, type: day.type, wo: day.workout.title,
-      kcal: [f.ek, f.pk], prot: [f.ep, f.pp], items: [f.done, f.n], sets: [w.done, w.total], meals,
+      kcal: [f.ek, f.pk], prot: [f.ep, f.pp], fat: [f.ef, f.pf], carb: [f.ec, f.pc], fib: [f.eb, f.pb],
+      items: [f.done, f.n], sets: [w.done, w.total], meals,
     };
     if (day.meals.some((m) => m.dinner)) rec.dinner = dinnerChoice(day);
     S.days[id] = rec;
@@ -185,7 +213,8 @@
     const ids = new Set();
     for (const k of Object.keys(S.c).concat(Object.keys(S.s))) ids.add(k.split('|')[0]);
     let changed = false;
-    ids.forEach((id) => { if (!S.days[id] && dayFor(id)) { snap(id); changed = true; } });
+    // also fill in fat/carbs/fibre for days saved before those existed
+    ids.forEach((id) => { if ((!S.days[id] || !S.days[id].fib) && dayFor(id)) { snap(id); changed = true; } });
     if (changed) save();
   }
 
@@ -216,7 +245,9 @@
     }
     const out = blank();
     const ticks = (from, to) => { for (const [k, v] of Object.entries(from || {})) if (KEY_RE.test(k) && v) to[k] = 1; };
-    ticks(src.c, out.c); ticks(src.s, out.s); ticks(src.shop, out.shop);
+    ticks(src.s, out.s); ticks(src.shop, out.shop);
+    // food ticks keep the portion eaten (½× … 3×)
+    for (const [k, v] of Object.entries(src.c || {})) if (KEY_RE.test(k) && v) out.c[k] = num(v) && +v > 0 && +v <= 5 ? +v : 1;
     for (const [k, v] of Object.entries(src.kg || {})) if (KEY_RE.test(k) && num(v)) out.kg[k] = String(+v);
     for (const [k, v] of Object.entries(src.d || {})) if (isDate(k) && (v === 'A' || v === 'B')) out.d[k] = v;
     for (const [k, v] of Object.entries(src.ci || {})) {
@@ -231,7 +262,7 @@
       const o = {};
       for (const f of ['plan', 'type', 'wo']) { const s = str(v[f], 40); if (s) o[f] = s; }
       if (v.dinner === 'A' || v.dinner === 'B') o.dinner = v.dinner;
-      for (const f of ['kcal', 'prot', 'items', 'sets']) if (pair(v[f])) o[f] = [+v[f][0], +v[f][1]];
+      for (const f of ['kcal', 'prot', 'fat', 'carb', 'fib', 'items', 'sets']) if (pair(v[f])) o[f] = [+v[f][0], +v[f][1]];
       if (isObj(v.meals)) {
         o.meals = {};
         for (const [mk, mv] of Object.entries(v.meals)) if (/^\w{1,3}$/.test(mk) && pair(mv)) o.meals[mk] = [+mv[0], +mv[1]];
@@ -270,6 +301,17 @@
   }
 
   /* ---------------- export: raw data + a readable review summary ---------------- */
+  // e.g. ["Curd ×2", "Chapati ×1.5"] — items eaten in a different amount than planned
+  function portionNotes(id) {
+    const day = dayFor(id); if (!day) return undefined;
+    const out = [];
+    day.meals.forEach((meal) => mealItems(day, meal).forEach((it, i) => {
+      const m = qty(S.c[itemKey(day, meal, i)]);
+      if (m && m !== 1) out.push(`${it.n} ×${m}`);
+    }));
+    return out.length ? out : undefined;
+  }
+
   function buildExport() {
     const days = allDates().map((id) => {
       const ci = S.ci[id] || {}, sn = S.days[id] || {}, d = dayFor(id);
@@ -281,6 +323,8 @@
         energy1to5: ci.energy, hunger1to5: ci.hunger, offPlanFood: ci.off, note: ci.note,
         kcalEaten: sn.kcal && sn.kcal[0], kcalPlanned: sn.kcal && sn.kcal[1],
         proteinEaten: sn.prot && sn.prot[0], proteinPlanned: sn.prot && sn.prot[1],
+        fatEaten: sn.fat && sn.fat[0], carbsEaten: sn.carb && sn.carb[0], fibreEaten: sn.fib && sn.fib[0],
+        portionsChanged: portionNotes(id),
         foodItemsTicked: sn.items, setsDone: sn.sets, dinnerOption: sn.dinner, mealsTicked: sn.meals,
       };
     });
@@ -511,6 +555,8 @@
       waist: WA.length ? WA[WA.length - 1] : null,
       kcalAvg: fed.length ? Math.round(avg(fed.map((d) => d.kcal[0]))) : null,
       proteinAvg: fed.length ? Math.round(avg(fed.map((d) => d.prot[0]))) : null,
+      fatAvg: fed.some((d) => d.fat) ? Math.round(avg(fed.filter((d) => d.fat).map((d) => d.fat[0]))) : null,
+      fibreAvg: fed.some((d) => d.fib) ? Math.round(avg(fed.filter((d) => d.fib).map((d) => d.fib[0]))) : null,
       foodDays: fed.length,
       workouts: sn.filter((d) => d.sets && d.sets[1] && d.sets[0] / d.sets[1] >= 0.8).length,
       stepsAvg: vals('steps').length ? Math.round(avg(vals('steps'))) : null,
@@ -703,8 +749,9 @@
     rows.push(staticRow('11:00 pm', I.moon, '<b>Lights off by 11:30</b> · 7–8 h sleep. Hungry late? Cucumber, water, or 200 ml soy milk.'));
     return `
       <section class="card summary" id="foodSummary">${foodSummary(day)}</section>
-      ${checkinCard(day)}
-      <section class="timeline">${rows.join('')}</section>`;
+      ${morningCard(day)}
+      <section class="timeline">${rows.join('')}</section>
+      ${nightCard(day)}`;
   }
 
   function foodSummary(day) {
@@ -722,7 +769,12 @@
           <div class="bar b-protein"><i style="width:${pct(t.ep, t.pp)}%"></i></div>
         </div>
       </div>
-      <p class="muted small">Tick each item as you eat it. Target every day: <b>${fmt(TARGETS.kcalLow)}–${fmt(TARGETS.kcalHigh)} kcal</b> and <b>${TARGETS.proteinLow}+ g protein</b>.</p>`;
+      <div class="macros">
+        <div><span>Carbs</span><b>${t.ec}</b><small> / ${t.pc} g</small></div>
+        <div class="${t.ef > TARGETS.fatHigh ? 'over' : ''}"><span>Fat</span><b>${t.ef}</b><small> / ${t.pf} g</small></div>
+        <div class="${t.done && t.eb >= TARGETS.fibre ? 'hit' : ''}"><span>Fibre</span><b>${t.eb}</b><small> / ${t.pb} g</small></div>
+      </div>
+      <p class="muted small">Tick each item as you eat it; change the <b>1×</b> if you ate more or less. Target every day: <b>${fmt(TARGETS.kcalLow)}–${fmt(TARGETS.kcalHigh)} kcal</b>, <b>${TARGETS.proteinLow}+ g protein</b>, <b>${TARGETS.fibre}+ g fibre</b>, fat under ${TARGETS.fatHigh} g. Carbs, fat and fibre are estimates.</p>`;
   }
 
   function staticRow(time, icon, html) {
@@ -768,15 +820,22 @@
   }
 
   function foodItem(day, meal, it, i) {
-    const k = itemKey(day, meal, i), on = !!S.c[k];
+    const k = itemKey(day, meal, i), m = qty(S.c[k]), on = m > 0, x = nutri(it);
+    const mm = m || 1, R = Math.round;
+    const opts = QTYS.map((q) => `<option value="${q}" ${q === mm ? 'selected' : ''}>${qtyLabel(q)}</option>`).join('');
     return `<label class="item ${on ? 'done' : ''}">
       <input type="checkbox" data-act="food" data-k="${k}" ${on ? 'checked' : ''}>
       <span class="tick" aria-hidden="true"></span>
       <span class="item-main">
         <span class="item-name">${esc(it.n)} <span class="src s-${it.src}">${SRC[it.src]}</span></span>
         <span class="item-qty">${esc(it.q)}</span>
+        <span class="item-nut">Carbs ${R(x.carb * mm)} · Fat ${R(x.fat * mm)} · Fibre ${R(x.fib * mm)} g</span>
+        ${x.tags.length ? `<span class="ntags">${x.tags.map(([c, t]) => `<span class="ntag n-${c}">${esc(t)}</span>`).join('')}</span>` : ''}
       </span>
-      <span class="item-mac"><b>${it.k}</b> kcal<br><b>${it.p}</b> g</span>
+      <span class="item-side">
+        <span class="item-mac"><b>${R(it.k * mm)}</b> kcal<br><b>${R(it.p * mm)}</b> g</span>
+        <select class="qty ${mm !== 1 ? 'changed' : ''}" data-act="qty" data-k="${k}" aria-label="How much of ${esc(it.n)} you ate">${opts}</select>
+      </span>
     </label>`;
   }
 
@@ -787,29 +846,42 @@
       <span class="rate-ends"><em>${lo}</em><em>${hi}</em></span></div>`;
   }
 
-  function checkinCard(day) {
+  const ciField = (day, ci, key, label, unit, step) => `<label class="field"><span>${label}</span><span class="inwrap"><input type="number" inputmode="decimal" step="${step}" min="0" data-ci="${key}" data-day="${day.id}" value="${ci[key] ?? ''}" placeholder="–">${unit ? `<em>${unit}</em>` : ''}</span></label>`;
+
+  // Morning: things you know as soon as you wake up, plus water through the day
+  function morningCard(day) {
     const ci = S.ci[day.id] || {};
     const water = ci.water || 0;
     let glasses = '';
     for (let i = 1; i <= TARGETS.waterGlasses; i++) glasses += `<button class="glass ${i <= water ? 'full' : ''}" data-act="water" data-n="${i}" aria-label="${i} glasses of water"><svg viewBox="0 0 24 24"><path d="M5 3h14l-1.6 17.2A2 2 0 0 1 15.4 22H8.6a2 2 0 0 1-2-1.8Z" class="g-out"/><path d="M6.3 9.5h11.4l-1.1 10.6a1 1 0 0 1-1 .9H8.4a1 1 0 0 1-1-.9Z" class="g-in"/></svg></button>`;
-    const field = (key, label, unit, step) => `<label class="field"><span>${label}</span><span class="inwrap"><input type="number" inputmode="decimal" step="${step}" min="0" data-ci="${key}" data-day="${day.id}" value="${ci[key] ?? ''}" placeholder="–">${unit ? `<em>${unit}</em>` : ''}</span></label>`;
     const isMon = day.dow === 'mon';
     return `
       <section class="card checkin">
-        <div class="card-head"><h2>Daily check-in</h2><span class="muted small">auto-saved</span></div>
+        <div class="card-head"><h2>${I.sun} Morning check-in</h2><span class="muted small">auto-saved</span></div>
+        <div class="ci-grid three">
+          ${ciField(day, ci, 'weight', 'Weight', 'kg', '0.1')}
+          ${ciField(day, ci, 'sleep', 'Slept last night', 'h', '0.5')}
+          ${ciField(day, ci, 'waist', isMon ? 'Waist · <b class="today-tag">today</b>' : 'Waist (Mon)', 'cm', '0.5')}
+        </div>
         <div class="water">
-          <div class="water-head"><span>Water · tap a glass (250 ml each)</span><b id="waterTxt">${waterText(water)}</b></div>
+          <div class="water-head"><span>Water through the day · tap a glass (250 ml)</span><b id="waterTxt">${waterText(water)}</b></div>
           <div class="glasses">${glasses}</div>
         </div>
-        <div class="ci-grid">
-          ${field('weight', 'Morning weight', 'kg', '0.1')}
-          ${field('waist', isMon ? 'Waist at navel · <b class="today-tag">today</b>' : 'Waist (Mondays)', 'cm', '0.5')}
-          ${field('steps', 'Steps', '', '100')}
-          ${field('sleep', 'Sleep last night', 'h', '0.5')}
+      </section>`;
+  }
+
+  // Night: the day is over, so steps and how it went are final
+  function nightCard(day) {
+    const ci = S.ci[day.id] || {};
+    return `
+      <section class="card checkin night">
+        <div class="card-head"><h2>${I.moon} Night check-in</h2><span class="muted small">before bed</span></div>
+        <div class="ci-grid one">
+          ${ciField(day, ci, 'steps', `Steps today · from Samsung Health / your watch (target ${fmt(TARGETS.steps)})`, 'steps', '100')}
         </div>
         <div class="rates">
-          ${rateRow(day, 'energy', 'Energy', 'drained', 'great')}
-          ${rateRow(day, 'hunger', 'Hunger', 'full', 'starving')}
+          ${rateRow(day, 'energy', 'Energy today', 'drained', 'great')}
+          ${rateRow(day, 'hunger', 'Hunger today', 'full', 'starving')}
         </div>
         <label class="field wide"><span>Off-plan food · anything you ate that is not ticked above</span>
           <span class="inwrap"><input type="text" maxlength="${CI_TXT.off}" data-ci-t="off" data-day="${day.id}" value="${esc(ci.off || '')}" placeholder="e.g. 2 samosa at canteen, birthday cake"></span></label>
@@ -835,6 +907,7 @@
 
     return `
       <section class="card summary" id="woSummary">${woSummary(day)}</section>
+      ${watchCard(day)}
       ${day.type === 'strength' ? `
       <details class="card howto" ${S.ui.seenHow ? '' : 'open'} data-act="seenhow">
         <summary><b>New to the gym? Read this once</b></summary>
@@ -849,6 +922,24 @@
       </details>` : ''}
       ${blocks}
       <p class="muted small center">All done? Have your protein shake within 30 minutes.</p>`;
+  }
+
+  // Which Samsung Health workout to start on the watch, in order (from WATCH in data.js)
+  function watchCard(day) {
+    const steps = [];
+    day.workout.blocks.forEach((b) => b.ex.forEach((e) => {
+      const type = WATCH[e.x]; if (!type) return;
+      const what = type === 'Weight machine' ? b.name : EX[e.x].name;
+      const prev = steps[steps.length - 1];
+      if (prev && prev.type === type) { if (!prev.what.includes(what)) prev.what.push(what); }
+      else steps.push({ type, what: [what] });
+    }));
+    if (!steps.length) return '';
+    return `<details class="card watch">
+        <summary><b>⌚ Galaxy Watch order</b><span class="muted small">${steps.map((s) => esc(s.type)).join(' → ')}</span></summary>
+        <ol class="steps">${steps.map((s) => `<li><b>${esc(s.type)}</b> <span class="muted">· ${esc(s.what.join(', '))}</span></li>`).join('')}</ol>
+        <p class="muted small">On the watch: Samsung Health → Workouts → pick the type above → start. When that part is done, end it and start the next one. Each part is saved separately in Samsung Health. Names can differ slightly by watch model; pick the closest. Floor core and stretching don’t need a watch workout.</p>
+      </details>`;
   }
 
   function woSummary(day) {
@@ -1380,7 +1471,11 @@
 
   document.addEventListener('change', (e) => {
     const t = e.target, act = t.dataset.act;
-    if (act === 'food' || act === 'shop') {
+    if (act === 'qty') {
+      // picking an amount also ticks the item: you clearly ate it
+      const v = +t.value;
+      if (QTYS.includes(v)) { S.c[t.dataset.k] = v; snap(dayOfKey(t.dataset.k)); save(); rerenderKeepScroll(); }
+    } else if (act === 'food' || act === 'shop') {
       const store = act === 'food' ? S.c : S.shop;
       if (t.checked) store[t.dataset.k] = 1; else delete store[t.dataset.k];
       t.closest('.item').classList.toggle('done', t.checked);

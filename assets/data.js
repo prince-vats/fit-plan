@@ -437,7 +437,72 @@ const RECIPES = [
   { n: 'Protein oats (Mon/Thu mess)', how: 'Take mess oats without sugar → let it cool 1 min → stir in 1 scoop chocolate plant protein. Tastes like chocolate porridge.', mac: '390 kcal · 36 g protein' },
 ];
 
-const TARGETS = { kcalLow: 2000, kcalHigh: 2200, proteinLow: 120, proteinHigh: 140, waterGlasses: 12, steps: 10000 };
+const TARGETS = { kcalLow: 2000, kcalHigh: 2200, proteinLow: 120, proteinHigh: 140, fibre: 30, fatHigh: 70, waterGlasses: 12, steps: 10000 };
+
+/* ============================================================
+   NUTRITION DETAIL (estimates) — matched by item name, first rule wins.
+   [name pattern, fat g per 100 kcal, fibre g per 100 kcal, watch-out tag]
+   Carbs are worked out from the rest: (kcal − 4×protein − 9×fat) ÷ 4,
+   so every item’s numbers always add up to its kcal.
+   Add a rule here when a new month brings a new kind of food.
+   ============================================================ */
+const NUTRI = [
+  [/protein milk/i, 2.5, 0.4],
+  [/protein oats/i, 2, 2.2],
+  [/protein shake|plant protein/i, 1.7, 0.8],
+  [/sattu/i, 1.6, 3.5],
+  [/soy milk/i, 4.5, 1],
+  [/makhana/i, 0.4, 4],
+  [/roasted chana|boiled chana/i, 1.5, 4.5],
+  [/sprout/i, 0.8, 5],
+  [/chilli soya/i, 4.5, 2, 'Oily'],
+  [/soya/i, 3.3, 2.5],
+  [/dal makhani/i, 5, 2.5, 'Rich (butter/cream)'],
+  [/paneer|malai|korma/i, 6.5, 0.6, 'High fat'],
+  [/chole|chhole|rajma|kala chana|kathod|white matar|bean|lauki chana|aloo chana/i, 3, 3.5],
+  [/sambhara/i, 2.5, 4],
+  [/dal|sambhar|sambar|rasam/i, 2.5, 2.5],
+  [/bhatura|puri/i, 5.5, 0.9, 'Deep-fried'],
+  [/paratha|thepla/i, 4, 1.8, 'Oily'],
+  [/pav/i, 2.2, 0.9, 'Refined flour'],
+  [/multigrain chapati/i, 1.4, 3.2],
+  [/chapati/i, 1.4, 2.6],
+  [/brown bread/i, 1.3, 2.5],
+  [/ragi/i, 2.5, 2.5],
+  [/idli/i, 0.4, 1.4],
+  [/dosa|uttapam/i, 2.8, 1.2],
+  [/cheela/i, 2.2, 2.8],
+  [/poha|upma|vermicelli/i, 2.8, 1],
+  [/corn/i, 1.3, 2.6],
+  [/salad|kachumbar/i, 0.4, 5],
+  [/bhaji/i, 5.5, 3, 'Buttery'],
+  [/aloo/i, 4, 2],
+  [/sabzi|sabji|gobi|baingan|bhindi|saag|jaipuri|giloda|palak|lauki/i, 4.5, 3],
+  [/buttermilk/i, 2, 0],
+  [/curd|raita|lassi/i, 4.4, 0.3],
+  [/peanut/i, 7.5, 1.6],
+  [/guava/i, 1.3, 7.5],
+  [/orange|papaya/i, 0.4, 4],
+  [/banana/i, 0.4, 2.6],
+  [/watermelon/i, 0.5, 1.3],
+  [/jaljeera/i, 0, 0],
+];
+const NUTRI_DEFAULT = [null, 3, 1.5];
+
+/* Closest Samsung Health workout type to start on a Galaxy Watch for each exercise.
+   Exercises not listed (stretching, floor core) don’t need a watch workout. */
+const WATCH = {
+  treadmill_walk: 'Treadmill', incline_walk: 'Treadmill',
+  elliptical_easy: 'Elliptical trainer', elliptical_steady: 'Elliptical trainer', elliptical_intervals: 'Elliptical trainer',
+  bike_steady: 'Exercise bike', bike_intervals: 'Exercise bike',
+  rower: 'Rowing machine', stair_climber: 'Step machine',
+  walk_drills: 'Walking', brisk_walk: 'Walking', walk_jog: 'Running',
+  leg_press: 'Weight machine', leg_extension: 'Weight machine', seated_leg_curl: 'Weight machine', calf_press: 'Weight machine',
+  hip_abductor: 'Weight machine', hip_adductor: 'Weight machine', pec_deck: 'Weight machine', seated_cable_row: 'Weight machine',
+  machine_shoulder_press: 'Weight machine', reverse_pec_deck: 'Weight machine', triceps_pushdown: 'Weight machine',
+  machine_curl: 'Weight machine', back_extension: 'Weight machine', chest_machine: 'Weight machine',
+  lat_pulldown: 'Weight machine', lat_pulldown_close: 'Weight machine', crunch_machine: 'Weight machine',
+};
 
 /* Who the plan is for. Updated at each month-end review. */
 const PROFILE = {
